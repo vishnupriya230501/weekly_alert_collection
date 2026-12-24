@@ -22,12 +22,14 @@ WIDTHS = [22, 50, 22, 40, 36, 30, 36, 18, 12]
 
 MAPPING = {
     "Stores": ["Tech-L2-StoreServicesAndExperiences"],
-    "Omni": ["Tech-L2-Omni", "Tech-EOMSupport", "Tech-FulfillmentTechnology"],
+    "Omni": ["Tech-L2-Omni", "Tech-EOMSupport", "Tech-FulfillmentTechnology", "Tech-L2-CustomerInteraction"],
     "Ecomm": ["Tech-L2-CustomerMobileTechnology", "Tech-L2-BOTF-API", "Tech-L2-TOTF-API",
-              "Tech-L2-TOTF-UI", "Tech-L2-listandservices"],
+              "Tech-L2-TOTF-UI", "Tech-L2-listandservices", "Tech-L2-ListAndOrder-API",
+              "Tech-L2-eCommAndMobile"],
     "DNA": ["Tech-L2-EBIRDataWarehousing", "Tech-L2-DEDS"],
     "DPS": ["Tech-L2-DataPlatforms", "Tech-Athlete-MLE"],
-    "Marketing": ["Tech-AthleteRecord", "Tech-L2-AthleteRecord", "Tech-L2-Loyalty", "Tech-L2-SecuredAthlete"],
+    "Marketing": ["Tech-AthleteRecord", "Tech-L2-AthleteRecord", "Tech-L2-Loyalty", "Tech-L2-SecuredAthlete",
+                  "Tech-L2-ExternalCommunications", "Tech-L2-ContentManagementSystems"],
 }
 LOOKUP = {g.lower(): s for s, gs in MAPPING.items() for g in gs}
 
@@ -93,7 +95,7 @@ def fetch(start, end):
 def build_workbook(rows, path):
     df = pd.DataFrame([{c: ", ".join(map(str, r.get(c, []))) for c in COLS} for r in rows], columns=COLS)
     if len(df):
-        df["@timestamp"] = (pd.to_datetime(df["@timestamp"], utc=True)
+        df["@timestamp"] = (pd.to_datetime(df["@timestamp"], utc=True, format="ISO8601")
                             .dt.tz_convert("America/New_York").dt.tz_localize(None))
         df = df.sort_values("@timestamp", ascending=False, kind="stable").reset_index(drop=True)
     sheet = df["alert.labels.supportGroup"].str.strip().str.lower().map(LOOKUP).fillna("Others")
